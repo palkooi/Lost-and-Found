@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims | Lost & Found</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        .header-section {
+            padding: 3rem 0 2rem;
+        }
+
+        .header-section h2 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        /* --- Custom Table Card --- */
+        .claims-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: #fcfcfd;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .table tbody td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- Item & Contact Styling --- */
+        .item-name {
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+        }
+
+        .owner-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            background: #eef2ff;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .hidden-badge {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            background: #f8fafc;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-style: italic;
+        }
+
+        /* --- Status Pills --- */
+        .status-pill {
+            padding: 0.4rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .pill-approved { background: #ecfdf5; color: var(--success); }
+        .pill-pending { background: #fffbeb; color: var(--warning); }
+        .pill-rejected { background: #fef2f2; color: var(--danger); }
+
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<div class="container mb-5">
+    
+    <div class="header-section text-center">
+        <h2>📦 Claims for Found Items</h2>
+        <p class="text-muted">Manage and track requests from users claiming items you've found.</p>
+    </div>
+
+    <div class="claims-card">
+        {% if data %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Item Found</th>
+                        <th>Claimant (Owner)</th>
+                        <th>Contact Details</th>
+                        <th>Resolution Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in data %}
+                    <tr>
+                        <td>
+                            <span class="item-name">{{ d[1] }}</span>
+                        </td>
+
+                        <td>
+                            {% if d[4] == "approved" %}
+                                <div class="owner-info">
+                                    <div class="avatar-circle">{{ d[2][0]|upper }}</div>
+                                    <span>{{ d[2] }}</span>
+                                </div>
+                            {% else %}
+                                <span class="hidden-badge">Locked until approval</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d[4] == "approved" %}
+                                <span class="text-primary fw-medium">{{ d[3] }}</span>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d[4] == "approved" %}
+                                <span class="status-pill pill-approved">
+                                    <span class="dot"></span> Approved
+                                </span>
+                            {% elif d[4] == "pending" %}
+                                <span class="status-pill pill-pending">
+                                    <span class="dot"></span> Pending Review
+                                </span>
+                            {% else %}
+                                <span class="status-pill pill-rejected">
+                                    <span class="dot"></span> Rejected
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="display-1 mb-3">📦</div>
+            <h4 class="text-muted">No one has claimed your found items yet.</h4>
+            <p class="text-muted small">We'll update this list as soon as a match is verified.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

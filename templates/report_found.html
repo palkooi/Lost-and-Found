@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item | AI Search</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --bg-body: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .header-section { padding: 3rem 0 2rem; }
+        
+        /* --- Form Card --- */
+        .glass-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            background-color: #fcfcfd;
+        }
+
+        .btn-submit {
+            background: var(--secondary);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 1rem;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        }
+
+        /* --- AI Match Section --- */
+        .match-header {
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .match-table-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #64748b;
+            padding: 1rem;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .score-label { font-size: 0.6rem; display: block; opacity: 0.7; }
+        .score-val { font-weight: 800; font-size: 0.9rem; }
+        
+        .final-score { background: var(--primary); color: white; }
+        .sub-score { background: #f1f5f9; color: #475569; }
+
+        .item-thumb {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<div class="container mb-5">
+    
+    <div class="header-section text-center">
+        <h2 class="fw-800">🔍 Report Found Item</h2>
+        <p class="text-muted">Enter details below. Our AI will scan for missing item reports.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-12 mb-4">
+                            <label class="form-label">Item Name</label>
+                            <input type="text" name="item_name" class="form-control" placeholder="e.g. Blue Backpack" required>
+                        </div>
+                        
+                        <div class="col-md-12 mb-4">
+                            <label class="form-label">Detailed Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Describe unique features, brand, or contents..." required></textarea>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Location Found</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" name="location" class="form-control border-start-0" placeholder="e.g. Library Cafe">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Date Found</label>
+                            <input type="date" name="date" class="form-control">
+                        </div>
+
+                        <div class="col-md-12 mb-4">
+                            <label class="form-label">Visual Proof (Image Upload)</label>
+                            <input type="file" name="image" class="form-control">
+                            <small class="text-muted mt-2 d-block"><i class="bi bi-info-circle"></i> AI uses image recognition to find better matches.</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-submit w-100">
+                        <i class="bi bi-robot me-2"></i> Analyze & Submit Report
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if matches %}
+    <div class="match-header">
+        <h4 class="fw-bold m-0">Possible AI Matches</h4>
+        <span class="ai-badge">Neural Engine Active</span>
+    </div>
+
+    <div class="match-table-card">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Preview</th>
+                        <th>Item Details</th>
+                        <th>Found Info</th>
+                        <th class="text-center">Text Score</th>
+                        <th class="text-center">Image Score</th>
+                        <th class="text-center">Match Confidence</th>
+                        <th class="text-end">Next Steps</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item, text_score, image_score, final_score in matches %}
+                    <tr>
+                        <td>
+                            {% if item[6] %}
+                                <img src="/{{ item[6] }}" class="item-thumb">
+                            {% else %}
+                                <div class="item-thumb bg-light d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image"></i></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="fw-bold d-block">{{ item[2] }}</span>
+                            <small class="text-muted d-block text-truncate" style="max-width: 150px;">{{ item[3] }}</small>
+                        </td>
+                        <td>
+                            <small class="d-block"><i class="bi bi-geo-alt"></i> {{ item[4] }}</small>
+                            <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ item[5] }}</small>
+                        </td>
+                        <td class="text-center">
+                            <div class="score-box sub-score">
+                                <span class="score-label">NLP</span>
+                                <span class="score-val">{{ "%.0f"|format(text_score * 100) }}%</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="score-box sub-score">
+                                <span class="score-label">VISION</span>
+                                <span class="score-val">{{ "%.0f"|format(image_score * 100) }}%</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="score-box final-score">
+                                <span class="score-label">FINAL</span>
+                                <span class="score-val">{{ "%.0f"|format(final_score * 100) }}%</span>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a href="/dashboard" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

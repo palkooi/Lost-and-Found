@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Lost & Found</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-body: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .dashboard-header {
+            padding: 3rem 0;
+            background: linear-gradient(to right, #4f46e5, #818cf8);
+            color: white;
+            margin-bottom: -4rem; /* Overlap effect */
+        }
+
+        /* --- Parent Item Card --- */
+        .item-group-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 3rem;
+            overflow: hidden;
+        }
+
+        .lost-item-banner {
+            background: #ffffff;
+            padding: 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .lost-item-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #f1f5f9;
+        }
+
+        .lost-item-info h4 {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: #0f172a;
+        }
+
+        .meta-pill {
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            margin-right: 0.5rem;
+        }
+
+        /* --- Match List Styling --- */
+        .match-section {
+            padding: 1.5rem;
+            background: #fafafa;
+        }
+
+        .match-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #edf2f7;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            align-items: center;
+            gap: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .match-item:hover {
+            transform: scale(1.01);
+            border-color: var(--primary);
+        }
+
+        .match-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .match-score {
+            text-align: center;
+            padding: 0.5rem 1rem;
+            background: #eef2ff;
+            color: var(--primary);
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* --- Status Badges --- */
+        .status-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+        }
+        .st-pending { background: #fffbeb; color: #b45309; }
+        .st-approved { background: #ecfdf5; color: #065f46; }
+        .st-rejected { background: #fef2f2; color: #991b1b; }
+
+        .btn-claim {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .contact-info {
+            font-size: 0.8rem;
+            border-left: 2px solid #e2e8f0;
+            padding-left: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .match-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .lost-item-banner { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<header class="dashboard-header">
+    <div class="container text-center">
+        <h1 class="fw-800">My Dashboard</h1>
+        <p class="opacity-75">Track your reports and review potential matches</p>
+    </div>
+</header>
+
+<div class="container" style="position: relative; z-index: 10;">
+
+    {% for item, matches in data %}
+    <div class="item-group-card">
+        <div class="lost-item-banner">
+            {% if item[6] %}
+                <img src="/{{ item[6] }}" class="lost-item-img">
+            {% else %}
+                <div class="lost-item-img d-flex align-items-center justify-content-center bg-light text-muted small">No Image</div>
+            {% endif %}
+            
+            <div class="lost-item-info">
+                <span class="text-uppercase fw-bold text-primary small mb-1 d-block">Your Report</span>
+                <h4>{{ item[2] }}</h4>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                    <span class="meta-pill">📍 {{ item[4] }}</span>
+                    <span class="meta-pill">📅 {{ item[5] }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="match-section">
+            <h6 class="text-muted fw-bold mb-3 d-flex align-items-center">
+                <span class="me-2">🔍</span> Potential Matches ({{ matches|length }})
+            </h6>
+
+            {% if matches %}
+                {% for m in matches %}
+                <div class="match-item">
+                    {% if m[8] %}
+                        <img src="/{{ m[8] }}" class="match-img">
+                    {% else %}
+                        <div class="match-img bg-light"></div>
+                    {% endif %}
+
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ m[6] }}</h6>
+                        <p class="text-muted small mb-0 text-truncate" style="max-width: 250px;">{{ m[7] }}</p>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="match-score">
+                            <small class="d-block text-uppercase" style="font-size: 0.6rem;">Match</small>
+                            {{ "%.0f"|format(m[5] * 100) }}%
+                        </div>
+
+                        {% if m[9] == "approved" %}
+                            <span class="status-pill st-approved">Approved</span>
+                        {% elif m[9] == "rejected" %}
+                            <span class="status-pill st-rejected">Rejected</span>
+                        {% elif m[9] == "pending" %}
+                            <span class="status-pill st-pending">Pending Review</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        {% if m[9] == "approved" %}
+                            <div class="contact-info">
+                                <strong class="d-block small text-dark">{{ m[10] }}</strong>
+                                <span class="text-muted small">{{ m[11] }}</span>
+                            </div>
+                        {% elif not m[9] %}
+                            <a href="/claim/{{ item[0] }}/{{ m[2] }}/{{ "%.2f"|format(m[5]) }}" class="btn btn-claim">
+                                Claim Item
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">Closed</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted mb-0">No matches found yet. We'll notify you when someone finds something similar!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

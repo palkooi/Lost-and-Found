@@ -1,0 +1,29 @@
+body {
+    background-color: #f8f9fa;
+}
+
+h1, h2, h3 {
+    font-weight: 600;
+}
+
+.card {
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: scale(1.02);
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+img {
+    border-radius: 8px;
+}

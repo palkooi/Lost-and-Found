@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item | Lost & Found AI</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        .header-section { padding: 4rem 0 2rem; }
+
+        .report-card {
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* Side Info Panel */
+        .info-panel {
+            background: var(--primary);
+            color: white;
+            padding: 3rem;
+            flex: 1 1 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-panel {
+            flex: 2 1 500px;
+            padding: 3rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            background-color: #fcfcfd;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Image Upload Box */
+        .upload-wrapper {
+            position: relative;
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: #f8fafc;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .upload-wrapper:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        #image-preview {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<div class="container my-5">
+    <div class="report-card">
+        
+        <div class="info-panel">
+            <h2 class="fw-800 mb-4">Don't worry, <br>we're on it.</h2>
+            <p class="opacity-75 mb-4">Provide as many details as possible. Our AI scans new "Found" reports every second to find a match for you.</p>
+            <ul class="list-unstyled">
+                <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i> Instant AI Matching</li>
+                <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i> Secure Data Handling</li>
+                <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i> Real-time Notifications</li>
+            </ul>
+        </div>
+
+        <div class="form-panel">
+            <h4 class="fw-bold mb-4">Lost Item Details</h4>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">What did you lose?</label>
+                    <input type="text" name="item_name" class="form-control" placeholder="e.g. iPhone 13, Leather Wallet" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Colors, brands, stickers, or unique markings..." required></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Seen Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="e.g. Central Park">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Date Lost</label>
+                        <input type="date" name="date" class="form-control">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Reference Image (Optional)</label>
+                    <div class="upload-wrapper" onclick="document.getElementById('fileInput').click();">
+                        <i class="bi bi-cloud-arrow-up fs-2 text-muted"></i>
+                        <p class="mb-0 text-muted small">Click to upload a similar photo or a receipt</p>
+                        <input type="file" name="image" id="fileInput" class="d-none" onchange="previewImage(event)">
+                        <img id="image-preview" src="#" alt="Preview">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit w-100">
+                    <i class="bi bi-megaphone me-2"></i> Broadcast Lost Report
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        const preview = document.getElementById('image-preview');
+        
+        reader.onload = function() {
+            if (reader.readyState === 2) {
+                preview.src = reader.result;
+                preview.style.display = 'block';
+            }
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

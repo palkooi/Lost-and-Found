@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Lost Items | Lost & Found</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-lost: #6366f1; /* Indigo */
+            --accent-lost: #f43f5e;  /* Rose/Red for urgency */
+            --bg-body: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .page-header {
+            background: #ffffff;
+            padding: 4rem 0 3rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .page-title {
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #0f172a;
+        }
+
+        /* --- Search Area --- */
+        .search-wrapper {
+            max-width: 700px;
+            margin: -1.5rem auto 3rem;
+            position: relative;
+        }
+
+        .search-box {
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem 1.2rem 3.5rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            font-size: 1.1rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.4rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-lost);
+            font-size: 1.2rem;
+        }
+
+        /* --- Lost Item Cards --- */
+        .lost-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .lost-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-lost);
+            box-shadow: 0 15px 30px -10px rgba(244, 63, 94, 0.15);
+        }
+
+        .lost-status-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: var(--accent-lost);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            z-index: 5;
+        }
+
+        .img-placeholder {
+            height: 180px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px 20px 0 0;
+            color: #cbd5e1;
+        }
+
+        .lost-card-body {
+            padding: 1.5rem;
+        }
+
+        .lost-title {
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .lost-meta {
+            font-size: 0.85rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.75rem;
+        }
+
+        .lost-desc {
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .lost-card-footer {
+            margin-top: auto;
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+        }
+
+        .btn-found-it {
+            background: #f8fafc;
+            color: var(--primary-lost);
+            border: 1px solid #e2e8f0;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-found-it:hover {
+            background: var(--primary-lost);
+            color: white;
+            border-color: var(--primary-lost);
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="page-title display-5">Missing Items</h1>
+        <p class="text-muted fs-5">Can you help find these? Browse reports from users who lost their belongings.</p>
+    </div>
+</header>
+
+<div class="container mb-5">
+    
+    <div class="search-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="lostSearch" class="form-control search-box" placeholder="Search by item name, color, or location...">
+    </div>
+
+    <div class="row g-4" id="lostGrid">
+        {% for item in items %}
+        <div class="col-md-6 col-lg-4 lost-item-card">
+            <div class="lost-card">
+                <span class="lost-status-tag">Still Missing</span>
+                
+                <div class="img-placeholder">
+                    {% if item[5] %} <img src="/{{ item[5] }}" style="width:100%; height:100%; object-fit:cover; border-radius: 20px 20px 0 0;">
+                    {% else %}
+                        <i class="bi bi-search fs-1"></i>
+                    {% endif %}
+                </div>
+
+                <div class="lost-card-body">
+                    <h3 class="lost-title">{{ item[1] }}</h3>
+                    <div class="lost-meta">
+                        <span><i class="bi bi-geo-alt me-1"></i> {{ item[3] }}</span>
+                        <span><i class="bi bi-calendar3 me-1"></i> {{ item[4] }}</span>
+                    </div>
+                    <p class="lost-desc">{{ item[2] }}</p>
+                </div>
+
+                <div class="lost-card-footer">
+                    <a href="/report_found" class="btn-found-it">
+                        <i class="bi bi-check2-circle me-1"></i> I Found This
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="noLostResults" class="text-center py-5 d-none">
+        <div class="display-1 text-muted opacity-25 mb-3">🔍</div>
+        <h4 class="text-muted">No missing items match your search.</h4>
+        <p class="text-muted small">Try different keywords or check back later.</p>
+    </div>
+</div>
+
+<script>
+    // Fast Client-Side Search
+    document.getElementById('lostSearch').addEventListener('input', function() {
+        let val = this.value.toLowerCase();
+        let cards = document.querySelectorAll('.lost-item-card');
+        let count = 0;
+
+        cards.forEach(card => {
+            let content = card.textContent.toLowerCase();
+            if(content.includes(val)) {
+                card.style.display = "block";
+                count++;
+            } else {
+                card.style.display = "none";
+            }
+        });
+
+        document.getElementById('noLostResults').classList.toggle('d-none', count > 0);
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
